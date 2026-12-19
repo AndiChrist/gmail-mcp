@@ -24,6 +24,7 @@ import re
 import sys
 from email.message import EmailMessage
 from email.utils import parseaddr
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -200,7 +201,8 @@ def summary_of(msg: dict) -> dict:
         "betreff": h.get("subject", "(kein Betreff)"),
         "datum": h.get("date", ""),
         "ungelesen": "UNREAD" in msg.get("labelIds", []),
-        "vorschau": clean_text(msg.get("snippet", ""), single_line=True),
+        # Gmail liefert die Vorschau HTML-kodiert (&quot; &lt; &amp; …) → zurückwandeln
+        "vorschau": clean_text(unescape(msg.get("snippet", "")), single_line=True),
     }
 
 
